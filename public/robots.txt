@@ -8,3 +8,14 @@ Sitemap: https://dresa.org.au/sitemaps/sitemap.xml
 User-agent: *
 Disallow: /*%5B%5D=
 Disallow: /*[]=
+# DReSA (DRESA-97, Nov 2026): the two rules above only caught multi-choice filters.
+# Skip every filtered, searched or paged version of the listings ("?" onwards).
+# The plain listings and every individual page stay open; items are in the sitemap.
+Disallow: /events?
+Disallow: /materials?
+Disallow: /trainers?
+Disallow: /content_providers?
+Disallow: /collections?
+Disallow: /learning_paths?
+Disallow: /workflows?
+Disallow: /search?
