@@ -35,12 +35,21 @@ module Bioschemas
         'hybrid' => 'https://schema.org/MixedEventAttendanceMode' }[event.presence.to_s]
     }
     property :eventStatus, -> (_event) { 'https://schema.org/EventScheduled' }
+    # DReSA (7 Dec 2026): Google also recommends 'availability' and 'validFrom' in each offer
+    # (Search Console "non-critical" warnings).
+    #   validFrom    = when the event was listed on DReSA (its created date).
+    #   availability = InStock. DReSA does not track places, so this means "listed and open as
+    #                  far as we know". A finished event can no longer be booked, so it gets no
+    #                  offer at all (Google does not show past events, and the warning goes away).
     property :offers, -> (event) {
+      next nil if event.expired?
+      extras = { 'availability' => 'https://schema.org/InStock', 'validFrom' => event.created_at&.iso8601 }
       if event.cost_value.present?
         { '@type' => 'Offer', 'price' => event.cost_value.to_f, 'priceCurrency' => event.cost_currency.presence || 'AUD',
-          'url' => event.url }.compact_blank
+          'url' => event.url }.merge(extras).compact_blank
       elsif event.cost_basis == 'free'
-        { '@type' => 'Offer', 'price' => 0, 'priceCurrency' => event.cost_currency.presence || 'AUD', 'url' => event.url }
+        { '@type' => 'Offer', 'price' => 0, 'priceCurrency' => event.cost_currency.presence || 'AUD',
+          'url' => event.url }.merge(extras).compact_blank
       end
     }
     property :hostInstitution, :host_institutions
