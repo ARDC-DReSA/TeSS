@@ -566,5 +566,5 @@ en:
         other: 'There were some issues processing your registration:'
   features:
     collections:
-      short: My DReSA Links
-      long: My DReSA Links
+      short: Collections
+      long: Collections
